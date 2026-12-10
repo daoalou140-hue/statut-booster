@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#075e54">
+  <title>Statut Booster</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px 16px 40px;
+      font-family: Arial, sans-serif; background: #f3f6f5; color: #172321;
+    }
+    main { max-width: 620px; margin: 0 auto; }
+    header { text-align: center; margin: 16px 0 24px; }
+    h1 { color: #075e54; margin-bottom: 8px; }
+    .intro { color: #53615e; margin-top: 0; }
+    .card {
+      background: white; border-radius: 16px; padding: 20px;
+      box-shadow: 0 3px 14px rgba(0,0,0,.07); margin: 16px 0;
+    }
+    label { display: block; font-weight: 700; margin-bottom: 10px; }
+    textarea {
+      width: 100%; min-height: 145px; resize: vertical; padding: 14px;
+      border: 1px solid #cbd5d1; border-radius: 10px; font: inherit;
+      font-size: 16px; line-height: 1.5;
+    }
+    .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button {
+      border: 0; border-radius: 10px; padding: 13px 16px;
+      background: #075e54; color: white; font-size: 15px; font-weight: 700;
+      cursor: pointer; flex: 1;
+    }
+    button.secondary { background: #e7efec; color: #075e54; }
+    button:focus, textarea:focus { outline: 3px solid #a6d8cb; outline-offset: 2px; }
+    #resultat {
+      white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5;
+      background: #f5f8f7; padding: 14px; border-radius: 10px; min-height: 48px;
+    }
+    .hint { color: #65716e; font-size: 13px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>🚀 Statut Booster</h1>
+      <p class="intro">Crée, prépare et partage tes statuts WhatsApp.</p>
+    </header>
+
+    <section class="card">
+      <label for="statut">✍️ Écris ton statut</label>
+      <textarea id="statut" placeholder="Écris ton message ici..."></textarea>
+      <div class="buttons">
+        <button type="button" id="generer">✨ Prévisualiser</button>
+        <button type="button" class="secondary" id="effacer">Effacer</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <strong>👀 Aperçu de ton statut</strong>
+      <p id="resultat">Ton texte apparaîtra ici.</p>
+      <div class="buttons">
+        <button type="button" id="copier">📋 Copier le texte</button>
+        <button type="button" class="secondary" id="partager">📲 Partager</button>
+      </div>
+      <p class="hint">Le partage dépend des applications installées sur ton téléphone. Cette première version prépare et partage le texte que tu écris.</p>
+    </section>
+  </main>
+
+  <script>
+    const zone = document.getElementById("statut");
+    const resultat = document.getElementById("resultat");
+
+    function texteActuel() {
+      return zone.value.trim();
+    }
+
+    document.getElementById("generer").addEventListener("click", () => {
+      const texte = texteActuel();
+      resultat.textContent = texte || "Écris d'abord ton statut.";
+    });
+
+    document.getElementById("effacer").addEventListener("click", () => {
+      zone.value = "";
+      resultat.textContent = "Ton texte apparaîtra ici.";
+      zone.focus();
+    });
+
+    document.getElementById("copier").addEventListener("click", async () => {
+      const texte = texteActuel();
+      if (!texte) {
+        alert("Écris d'abord un statut.");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(texte);
+        alert("Ton statut a été copié.");
+      } catch (e) {
+        zone.select();
+        alert("La copie automatique n'est pas disponible. Sélectionne le texte puis copie-le.");
+      }
+    });
+
+    document.getElementById("partager").addEventListener("click", async () => {
+      const texte = texteActuel();
+      if (!texte) {
+        alert("Écris d'abord un statut.");
+        return;
+      }
+      if (navigator.share) {
+        try {
+          await navigator.share({ text: texte, title: "Mon statut" });
+        } catch (e) {
+          if (e.name !== "AbortError") alert("Le partage n'a pas pu être effectué.");
+        }
+      } else {
+        alert("Le partage direct n'est pas disponible dans ce navigateur. Utilise « Copier le texte ».");
+      }
+    });
+  </script>
+</body>
+</html>
